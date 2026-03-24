@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PrintForge — 3D Printing Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#09090f;--ink2:#141420;--ink3:#23232f;
+  --cream:#f7f4ef;--cream2:#ede9e1;--cream3:#e2ddd4;
+  --red:#c8302b;--red2:#a82520;--red-soft:rgba(200,48,43,.09);
+  --gold:#b8922e;--gold2:#d4ab4a;--gold-soft:rgba(184,146,46,.1);
+  --muted:#878790;--border:rgba(9,9,15,.08);--border2:rgba(9,9,15,.14);
+  --font-serif:'Cormorant Garamond',serif;
+  --font-sans:'DM Sans',sans-serif;
+  --font-mono:'DM Mono',monospace;
+  --r:10px;--r-sm:6px;
+  --sh:0 2px 20px rgba(9,9,15,.06);
+  --sh-lg:0 16px 56px rgba(9,9,15,.13);
+  --trans:.22s cubic-bezier(.4,0,.2,1);
+}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font-family:var(--font-sans);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--cream2)}::-webkit-scrollbar-thumb{background:var(--cream3);border-radius:3px}
+img{display:block}
+
+/* ────── NAV ────── */
+nav{
+  background:var(--ink);height:64px;padding:0 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:400;
+  box-shadow:0 1px 0 rgba(255,255,255,.05);
+}
+.logo{
+  font-family:var(--font-serif);font-size:22px;font-weight:700;
+  color:#fff;text-decoration:none;font-style:italic;letter-spacing:.3px;
+  display:flex;align-items:center;gap:10px;
+}
+.logo-gem{
+  width:26px;height:26px;border:1.5px solid var(--gold2);border-radius:5px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.nav-links{display:flex;gap:2rem}
+.nav-links a{
+  color:rgba(255,255,255,.48);text-decoration:none;font-size:12.5px;
+  font-weight:400;cursor:pointer;transition:color var(--trans);
+  letter-spacing:.06em;text-transform:uppercase;
+}
+.nav-links a:hover{color:rgba(255,255,255,.88)}
+.nav-right{display:flex;align-items:center;gap:9px}
+.btn-auth{
+  background:transparent;color:rgba(255,255,255,.6);
+  border:1px solid rgba(255,255,255,.14);padding:7px 16px;
+  border-radius:var(--r-sm);font-family:var(--font-sans);font-size:12.5px;
+  cursor:pointer;transition:all var(--trans);letter-spacing:.02em;
+}
+.btn-auth:hover,.btn-auth.in{border-color:var(--gold2);color:var(--gold2)}
+.btn-cart{
+  background:var(--red);color:#fff;border:none;padding:8px 18px;
+  border-radius:var(--r-sm);font-family:var(--font-sans);font-size:12.5px;
+  font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px;
+  transition:background var(--trans);letter-spacing:.02em;
+}
+.btn-cart:hover{background:var(--red2)}
+.cart-ct{
+  background:var(--gold2);color:var(--ink);border-radius:50%;
+  width:18px;height:18px;font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
+}
+
+/* ────── HERO ────── */
+.hero{
+  background:var(--ink);min-height:86vh;display:flex;align-items:center;
+  position:relative;overflow:hidden;padding:5rem 2.5rem;
+}
+.hero-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 60%,rgba(184,146,46,.07) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 60% at 80% 30%,rgba(200,48,43,.09) 0%,transparent 55%);
+}
+.hero-dots{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+.hero-inner{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;position:relative;z-index:1}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:10.5px;color:var(--gold2);
+  letter-spacing:.18em;text-transform:uppercase;margin-bottom:1.6rem;
+}
+.hero-eyebrow span{width:28px;height:1px;background:var(--gold2)}
+.hero h1{
+  font-family:var(--font-serif);font-size:clamp(3.2rem,6vw,5.8rem);
+  font-weight:700;color:#fff;line-height:.97;letter-spacing:-.5px;
+  margin-bottom:1.5rem;
+}
+.hero h1 em{display:block;color:var(--red);font-style:italic}
+.hero-sub{
+  color:rgba(255,255,255,.38);font-size:.97rem;line-height:1.78;
+  font-weight:300;max-width:400px;margin-bottom:2.25rem;
+}
+.hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
+.btn-cta{
+  background:var(--red);color:#fff;border:none;padding:13px 30px;
+  border-radius:var(--r-sm);font-family:var(--font-sans);font-size:13px;
+  font-weight:500;cursor:pointer;transition:all var(--trans);letter-spacing:.03em;
+}
+.btn-cta:hover{background:var(--red2);transform:translateY(-1px)}
+.btn-cta-ghost{
+  background:rgba(255,255,255,.05);color:rgba(255,255,255,.72);
+  border:1px solid rgba(255,255,255,.12);padding:13px 24px;
+  border-radius:var(--r-sm);font-family:var(--font-sans);font-size:13px;
+  cursor:pointer;transition:all var(--trans);letter-spacing:.03em;
+}
+.btn-cta-ghost:hover{border-color:rgba(255,255,255,.3);color:#fff}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hcard{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+  border-radius:var(--r);padding:1.4rem;transition:transform .4s;cursor:default;
+}
+.hcard:nth-child(2){transform:translateY(22px)}
+.hcard:hover{transform:translateY(-3px)}
+.hcard:nth-child(2):hover{transform:translateY(19px)}
+.hcard-em{font-size:38px;display:block;margin-bottom:9px}
+.hcard-name{font-size:12px;font-weight:500;color:rgba(255,255,255,.75);margin-bottom:3px}
+.hcard-price{font-family:var(--font-mono);font-size:11.5px;color:var(--gold2)}
+
+/* ────── TICKER ────── */
+.ticker{background:var(--red);padding:.55rem 0;overflow:hidden;white-space:nowrap}
+.ticker-track{display:inline-flex;animation:ticker 22s linear infinite}
+.ticker-item{font-family:var(--font-mono);font-size:10.5px;color:rgba(255,255,255,.9);letter-spacing:.07em;padding:0 2rem}
+.ticker-sep{color:rgba(255,255,255,.4);padding:0 .5rem}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ────── STATS ────── */
+.stats{background:#fff;border-bottom:1px solid var(--border);padding:1.3rem 2.5rem;display:flex;justify-content:center;gap:4rem;flex-wrap:wrap}
+.stat .n{font-family:var(--font-serif);font-size:1.65rem;font-weight:700;color:var(--ink);font-style:italic}
+.stat .l{font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+
+/* ────── LAYOUT ────── */
+.wrap{padding:4.5rem 2.5rem;max-width:1240px;margin:0 auto}
+.sec-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:.5rem;display:flex;align-items:center;gap:8px}
+.sec-label::before{content:'';width:16px;height:1px;background:var(--red)}
+.sec-title{font-family:var(--font-serif);font-size:clamp(1.8rem,3vw,2.5rem);font-weight:700;color:var(--ink);line-height:1.05;font-style:italic}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2.25rem;flex-wrap:wrap;gap:1rem}
+.link-all{font-size:12.5px;color:var(--red);cursor:pointer;letter-spacing:.04em;display:inline-flex;align-items:center;gap:4px;transition:gap var(--trans);font-weight:500}
+.link-all:hover{gap:7px}
+
+/* ────── CATEGORY PILLS ────── */
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:2.25rem}
+.pill{
+  background:#fff;border:1.5px solid var(--border);border-radius:40px;
+  padding:6px 16px;font-size:12.5px;font-weight:500;cursor:pointer;
+  transition:all var(--trans);color:var(--muted);white-space:nowrap;
+}
+.pill:hover{border-color:var(--red);color:var(--red)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ────── PRODUCT GRID ────── */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
+.pcard{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;cursor:pointer;transition:all var(--trans);
+}
+.pcard:hover{box-shadow:var(--sh-lg);transform:translateY(-4px);border-color:var(--border2)}
+.pcard-img{height:195px;display:flex;align-items:center;justify-content:center;font-size:66px;position:relative}
+.ptag{
+  position:absolute;top:11px;left:11px;padding:3px 9px;
+  border-radius:4px;font-size:9.5px;font-weight:600;letter-spacing:.08em;
+  font-family:var(--font-mono);text-transform:uppercase;
+}
+.ptag-new{background:var(--ink);color:#fff}
+.ptag-sale{background:var(--red);color:#fff}
+.pcard-body{padding:.95rem 1.05rem 1.1rem}
+.pcard-cat{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;font-weight:500;margin-bottom:5px}
+.pcard-name{font-size:13.5px;font-weight:500;line-height:1.35;color:var(--ink);margin-bottom:12px}
+.pcard-foot{display:flex;align-items:center;justify-content:space-between}
+.price-row{display:flex;align-items:baseline;gap:5px}
+.price-main{font-family:var(--font-serif);font-size:1.22rem;font-weight:700;color:var(--ink);font-style:italic}
+.price-old{font-size:11.5px;color:var(--muted);text-decoration:line-through;font-family:var(--font-mono)}
+.btn-add{
+  background:var(--ink);color:#fff;border:none;width:33px;height:33px;
+  border-radius:var(--r-sm);font-size:21px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background var(--trans);line-height:1;flex-shrink:0;
+}
+.btn-add:hover{background:var(--red)}
+.p-loading{padding:4rem;text-align:center;color:var(--muted);font-size:14px;grid-column:1/-1}
+.p-error{padding:4rem;text-align:center;grid-column:1/-1}
+.p-error strong{color:var(--red);font-size:15px;display:block;margin-bottom:.5rem}
+.p-error span{font-size:13px;color:var(--muted)}
+
+/* ────── FEATURE BANNER ────── */
+.fbanner{
+  background:var(--ink);border-radius:14px;padding:3.25rem;
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:2rem;
+  position:relative;overflow:hidden;margin-bottom:1.75rem;
+}
+.fbanner::before{content:'';position:absolute;right:-60px;top:-60px;width:280px;height:280px;background:radial-gradient(circle,rgba(200,48,43,.18),transparent 65%);pointer-events:none}
+.fbanner::after{content:'';position:absolute;left:45%;bottom:-50px;width:220px;height:220px;background:radial-gradient(circle,rgba(184,146,46,.07),transparent 70%);pointer-events:none}
+.fban-ey{font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;color:var(--gold2);text-transform:uppercase;margin-bottom:.65rem}
+.fban-h{font-family:var(--font-serif);font-size:1.9rem;font-weight:700;color:#fff;line-height:1.05;margin-bottom:.65rem;font-style:italic}
+.fban-p{color:rgba(255,255,255,.4);font-size:13.5px;line-height:1.65;font-weight:300;max-width:440px}
+.btn-ban{
+  background:#fff;color:var(--ink);border:none;padding:13px 26px;
+  border-radius:var(--r-sm);font-family:var(--font-sans);font-size:13px;
+  font-weight:600;cursor:pointer;transition:opacity var(--trans);
+  white-space:nowrap;position:relative;z-index:1;
+}
+.btn-ban:hover{opacity:.88}
+
+/* ────── CUSTOM FORM SECTION ────── */
+.csec{background:var(--cream2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:5rem 2.5rem}
+.csec-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr 1.15fr;gap:5.5rem;align-items:start}
+.cinfo h2{font-family:var(--font-serif);font-size:2.5rem;font-weight:700;line-height:1.0;margin-bottom:1.25rem;font-style:italic}
+.cinfo p{color:var(--muted);font-size:14px;line-height:1.8;margin-bottom:1.75rem}
+.cfeat{display:flex;flex-direction:column;gap:13px}
+.cfeat-item{display:flex;align-items:flex-start;gap:13px}
+.cfeat-ico{width:38px;height:38px;border-radius:8px;background:var(--cream3);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.cfeat-text strong{display:block;font-size:13px;font-weight:600;margin-bottom:2px}
+.cfeat-text span{font-size:12.5px;color:var(--muted)}
+.cform{background:#fff;border:1px solid var(--border);border-radius:14px;padding:2.25rem;box-shadow:var(--sh)}
+.cform h3{font-family:var(--font-serif);font-size:1.35rem;font-weight:700;margin-bottom:1.4rem;font-style:italic}
+.fg{margin-bottom:13px}
+.fg label{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.08em}
+.fi{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-family:var(--font-sans);font-size:13.5px;outline:none;color:var(--ink);background:#fff;transition:border-color var(--trans)}
+.fi:focus{border-color:var(--red)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fbtn{background:var(--ink);color:#fff;border:none;padding:12px 26px;border-radius:var(--r-sm);font-family:var(--font-sans);font-size:13.5px;font-weight:500;cursor:pointer;transition:background var(--trans);letter-spacing:.03em}
+.fbtn:hover{background:var(--red)}
+.fok{display:none;background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;padding:11px 14px;border-radius:var(--r-sm);font-size:13px;margin-top:11px}
+.fok.on{display:block}
+
+/* ────── MATERIALS ────── */
+.matgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:11px}
+.mcard{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:1.3rem;transition:all var(--trans);position:relative;overflow:hidden}
+.mcard::after{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;border-radius:2.5px 2.5px 0 0}
+.mcard:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.mcard.pla::after{background:#43a047}.mcard.petg::after{background:#1e88e5}
+.mcard.abs::after{background:#fb8c00}.mcard.resin::after{background:#8e24aa}.mcard.tpu::after{background:var(--red)}
+.mswatch{width:34px;height:34px;border-radius:50%;margin-bottom:11px;box-shadow:0 2px 8px rgba(0,0,0,.13)}
+.mname{font-size:13.5px;font-weight:600;margin-bottom:3px}
+.mdesc{font-size:11.5px;color:var(--muted);line-height:1.55}
+
+/* ────── CART DRAWER ────── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(9,9,15,.55);z-index:600;backdrop-filter:blur(2px)}
+.overlay.on{display:block}
+.drawer{
+  position:fixed;top:0;right:0;width:395px;height:100vh;background:#fff;
+  z-index:700;transform:translateX(110%);transition:transform var(--trans);
+  display:flex;flex-direction:column;box-shadow:-18px 0 64px rgba(9,9,15,.14);
+}
+.drawer.on{transform:translateX(0)}
+.drawer-head{
+  padding:1.4rem 1.7rem;background:var(--ink);
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.drawer-head h2{font-family:var(--font-serif);font-size:1.15rem;font-weight:700;color:#fff;font-style:italic}
+.btn-close{background:rgba(255,255,255,.1);border:none;width:30px;height:30px;border-radius:50%;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background var(--trans)}
+.btn-close:hover{background:rgba(255,255,255,.2)}
+.cart-body{flex:1;overflow-y:auto;padding:1.2rem 1.7rem}
+.cart-empty-box{text-align:center;padding:4rem 1rem;color:var(--muted)}
+.cart-empty-box span{font-size:42px;display:block;margin-bottom:1rem;opacity:.35}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:.8rem 0;border-bottom:1px solid var(--border);gap:.7rem}
+.ci-info{flex:1;min-width:0}
+.ci-info span{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-info small{font-size:11.5px;color:var(--muted);font-family:var(--font-mono)}
+.ci-right{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.ci-price{font-family:var(--font-serif);font-size:14px;font-weight:700;font-style:italic}
+.btn-rm{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all var(--trans)}
+.btn-rm:hover{color:var(--red);background:var(--red-soft)}
+.cart-foot{padding:1.3rem 1.7rem;border-top:1px solid var(--border);background:var(--cream)}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem}
+.cart-total-row span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+.cart-total-row strong{font-family:var(--font-serif);font-size:1.45rem;font-weight:700;font-style:italic}
+.btn-checkout{background:var(--red);color:#fff;border:none;padding:13px;border-radius:var(--r-sm);width:100%;font-family:var(--font-sans);font-size:14px;font-weight:500;cursor:pointer;transition:background var(--trans);letter-spacing:.03em}
+.btn-checkout:hover{background:var(--red2)}
+
+/* ────── MODALS ────── */
+.modal{display:none;position:fixed;inset:0;background:rgba(9,9,15,.6);z-index:800;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:1rem}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;padding:2.1rem;width:100%;max-width:415px;position:relative;animation:mIn .2s ease;border:1px solid var(--border2)}
+@keyframes mIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.mbox-lg{max-width:520px}
+.btn-mclose{position:absolute;top:.9rem;right:.9rem;background:none;border:none;font-size:17px;cursor:pointer;color:var(--muted);padding:4px;transition:color var(--trans);line-height:1}
+.btn-mclose:hover{color:var(--ink)}
+.auth-tabs{display:flex;background:var(--cream2);border-radius:8px;padding:3px;gap:3px;margin-bottom:1.4rem}
+.atab{flex:1;padding:8px;border-radius:6px;border:none;background:transparent;font-family:var(--font-sans);font-size:13px;font-weight:500;cursor:pointer;transition:all var(--trans);color:var(--muted)}
+.atab.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(9,9,15,.1)}
+.mtitle{font-family:var(--font-serif);font-size:1.45rem;font-weight:700;margin-bottom:1.4rem;font-style:italic}
+.fgm{margin-bottom:12px}
+.fgm label{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.08em}
+.fgm input,.fgm textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-family:var(--font-sans);font-size:13.5px;outline:none;transition:border-color var(--trans);color:var(--ink)}
+.fgm input:focus,.fgm textarea:focus{border-color:var(--red)}
+.btn-sub{width:100%;padding:12px;background:var(--ink);color:#fff;border:none;border-radius:var(--r-sm);font-family:var(--font-sans);font-size:14px;font-weight:500;cursor:pointer;margin-top:3px;transition:background var(--trans);letter-spacing:.02em}
+.btn-sub:hover{background:var(--red)}
+.merr{color:var(--red);font-size:12.5px;margin-top:9px;display:none;padding:8px 12px;background:var(--red-soft);border-radius:var(--r-sm);border-left:3px solid var(--red)}
+.merr.on{display:block}
+/* product detail modal */
+.pd-img{height:230px;display:flex;align-items:center;justify-content:center;font-size:86px;border-radius:var(--r);margin-bottom:1.4rem}
+.pd-cat{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600;margin-bottom:6px;font-family:var(--font-mono)}
+.pd-name{font-family:var(--font-serif);font-size:1.55rem;font-weight:700;margin-bottom:8px;font-style:italic}
+.pd-desc{font-size:13.5px;color:var(--muted);line-height:1.65;margin-bottom:1.35rem}
+.pd-price-row{display:flex;align-items:center;gap:12px;margin-bottom:1.3rem;flex-wrap:wrap}
+.pd-p{font-family:var(--font-serif);font-size:1.8rem;font-weight:700;font-style:italic}
+.pd-old{font-size:1rem;color:var(--muted);text-decoration:line-through;font-family:var(--font-mono)}
+.pd-stock{font-size:11px;font-weight:600;padding:4px 11px;border-radius:20px;background:#f0fdf4;color:#15803d;margin-left:auto}
+.btn-pd-add{width:100%;padding:13px;background:var(--red);color:#fff;border:none;border-radius:var(--r-sm);font-family:var(--font-sans);font-size:14px;font-weight:500;cursor:pointer;transition:background var(--trans);letter-spacing:.03em}
+.btn-pd-add:hover{background:var(--red2)}
+/* success */
+.success-box{text-align:center;padding:.5rem 0 1rem}
+.suc-ico{font-size:54px;display:block;margin-bottom:1.2rem}
+.suc-title{font-family:var(--font-serif);font-size:1.5rem;font-weight:700;margin-bottom:.5rem;font-style:italic}
+.suc-sub{color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:1rem}
+.order-id{background:var(--cream2);border-radius:var(--r-sm);padding:9px 16px;display:inline-block;font-family:var(--font-mono);font-size:13px;font-weight:600;border:1px solid var(--border)}
+
+/* ────── TOAST ────── */
+.toast{
+  position:fixed;bottom:26px;right:26px;background:var(--ink);color:#fff;
+  padding:11px 20px;border-radius:var(--r-sm);font-size:13px;
+  transform:translateY(80px);opacity:0;transition:all .3s var(--trans);
+  z-index:1000;pointer-events:none;
+  box-shadow:0 8px 32px rgba(9,9,15,.25);max-width:310px;
+  border-left:3px solid var(--gold2);
+}
+.toast.on{transform:translateY(0);opacity:1}
+
+/* ────── BACKEND STATUS ────── */
+.api-bar{
+  position:fixed;bottom:0;left:0;right:0;background:var(--red);color:#fff;
+  text-align:center;padding:10px;font-size:13px;z-index:9999;
+  display:none;font-family:var(--font-sans);
+}
+.api-bar.on{display:block}
+
+/* ────── FOOTER ────── */
+footer{background:var(--ink);color:rgba(255,255,255,.38);padding:3.75rem 2.5rem 2rem;margin-top:0}
+footer::before{content:'';display:block;height:1px;background:linear-gradient(90deg,transparent,rgba(184,146,46,.3),transparent);margin-bottom:3.75rem}
+.footer-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.8fr repeat(3,1fr);gap:3rem}
+.footer-brand{font-family:var(--font-serif);font-size:1.5rem;color:#fff;font-style:italic;margin-bottom:.6rem}
+.footer-tagline{font-size:13px;color:rgba(255,255,255,.28);line-height:1.75;max-width:210px}
+.footer-col h4{font-size:10.5px;font-weight:600;color:rgba(255,255,255,.65);margin-bottom:.9rem;letter-spacing:.1em;text-transform:uppercase}
+.footer-col a{display:block;color:rgba(255,255,255,.32);text-decoration:none;font-size:13px;margin-bottom:7px;cursor:pointer;transition:color var(--trans)}
+.footer-col a:hover{color:rgba(255,255,255,.8)}
+.footer-bottom{max-width:1240px;margin:2.25rem auto 0;border-top:1px solid rgba(255,255,255,.07);padding-top:1.4rem;display:flex;justify-content:space-between;align-items:center;font-size:12px;flex-wrap:wrap;gap:.75rem}
+.footer-gold{color:var(--gold2);font-family:var(--font-mono)}
+
+@media(max-width:960px){.hero-inner{grid-template-columns:1fr}.hero-grid{display:none}.csec-inner{grid-template-columns:1fr}.footer-inner{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.nav-links{display:none}.drawer{width:100%}.hero{padding:3.5rem 1.5rem}.wrap{padding:3rem 1.5rem}.stats{gap:2rem;padding:1.2rem 1.5rem}.csec{padding:3rem 1.5rem}.footer-inner{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- API ERROR BAR -->
+<div class="api-bar" id="api-bar">
+  ⚠️ Backend not reachable — make sure your server is running
+  <button onclick="document.getElementById('api-bar').classList.remove('on')" style="margin-left:12px;background:rgba(255,255,255,.2);border:none;color:#fff;padding:2px 10px;border-radius:4px;cursor:pointer;font-family:inherit">✕</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+
+<!-- CART DRAWER -->
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h2>Your Cart</h2>
+    <button class="btn-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cart-body">
+    <div class="cart-empty-box"><span>🛒</span>Your cart is empty.</div>
+  </div>
+  <div class="cart-foot" id="cart-foot" style="display:none">
+    <div class="cart-total-row"><span>Total</span><strong id="cart-total">₹0</strong></div>
+    <button class="btn-checkout" onclick="openCheckout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal" id="modal-auth" onclick="bgClose(event,'modal-auth')">
+  <div class="mbox">
+    <button class="btn-mclose" onclick="closeM('modal-auth')">✕</button>
+    <div class="auth-tabs">
+      <button class="atab on" id="tab-l" onclick="switchTab('l')">Sign in</button>
+      <button class="atab" id="tab-r" onclick="switchTab('r')">Create account</button>
+    </div>
+    <div id="pane-l">
+      <div class="fgm"><label>Email</label><input id="l-email" type="email" placeholder="you@example.com"/></div>
+      <div class="fgm"><label>Password</label><input id="l-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <button class="btn-sub" onclick="doLogin()">Sign in</button>
+      <div class="merr" id="l-err"></div>
+    </div>
+    <div id="pane-r" style="display:none">
+      <div class="fgm"><label>Full name</label><input id="r-name" type="text" placeholder="Arjun Sharma"/></div>
+      <div class="fgm"><label>Email</label><input id="r-email" type="email" placeholder="you@example.com"/></div>
+      <div class="fgm"><label>Password</label><input id="r-pass" type="password" placeholder="Min 6 characters" onkeydown="if(event.key==='Enter')doRegister()"/></div>
+      <button class="btn-sub" onclick="doRegister()">Create account</button>
+      <div class="merr" id="r-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal" id="modal-co" onclick="bgClose(event,'modal-co')">
+  <div class="mbox">
+    <button class="btn-mclose" onclick="closeM('modal-co')">✕</button>
+    <div class="mtitle">Delivery details</div>
+    <div class="fgm"><label>Full name</label><input id="co-name" type="text" placeholder="Arjun Sharma"/></div>
+    <div class="fgm"><label>Phone</label><input id="co-phone" type="tel" placeholder="+91 98765 43210"/></div>
+    <div class="fgm"><label>Delivery address</label><textarea id="co-addr" rows="3" placeholder="Flat 4B, Green Valley, Banjara Hills, Hyderabad 500034" style="resize:vertical"></textarea></div>
+    <button class="btn-sub" onclick="placeOrder()">Place Order →</button>
+    <div class="merr" id="co-err"></div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal" id="modal-ok">
+  <div class="mbox" style="text-align:center">
+    <div class="success-box">
+      <span class="suc-ico">🎉</span>
+      <div class="suc-title">Order confirmed!</div>
+      <p class="suc-sub">We'll start printing right away and ship within 48 hours.</p>
+      <div class="order-id" id="ok-id">#—</div>
+    </div>
+    <button class="btn-sub" onclick="closeM('modal-ok')">Continue shopping</button>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="modal" id="modal-pd" onclick="bgClose(event,'modal-pd')">
+  <div class="mbox mbox-lg">
+    <button class="btn-mclose" onclick="closeM('modal-pd')">✕</button>
+    <div class="pd-img" id="pd-img"></div>
+    <div class="pd-cat" id="pd-cat"></div>
+    <div class="pd-name" id="pd-name"></div>
+    <div class="pd-desc" id="pd-desc"></div>
+    <div class="pd-price-row">
+      <div class="pd-p" id="pd-price"></div>
+      <div class="pd-old" id="pd-old"></div>
+      <div class="pd-stock">● In stock</div>
+    </div>
+    <button class="btn-pd-add" id="pd-addbtn">Add to cart</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-gem">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2L14 5v6L8 14 2 11V5L8 2z" stroke="#d4ab4a" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    </div>
+    PrintForge
+  </a>
+  <div class="nav-links">
+    <a onclick="goto('#shop')">Shop</a>
+    <a onclick="goto('#materials')">Materials</a>
+    <a onclick="goto('#custom')">Custom</a>
+    <a onclick="goto('#footer')">Contact</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-auth" id="btn-auth" onclick="handleAuth()">Sign in</button>
+    <button class="btn-cart" onclick="openCart()">Cart <div class="cart-ct" id="cart-ct">0</div></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-dots"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow"><span></span>3D Printing Studio · Hyderabad</div>
+      <h1>Precision<em>Crafted,</em>Layer by Layer.</h1>
+      <p class="hero-sub">From functional prototypes to intricate art pieces — printed with professional-grade materials and obsessive attention to detail.</p>
+      <div class="hero-ctas">
+        <button class="btn-cta" onclick="goto('#shop')">Browse collection</button>
+        <button class="btn-cta-ghost" onclick="goto('#custom')">Custom order →</button>
+      </div>
+    </div>
+    <div class="hero-grid" id="hero-grid">
+      <div class="hcard"><span class="hcard-em">🐉</span><div class="hcard-name">Dragon Figurine</div><div class="hcard-price">₹49.99</div></div>
+      <div class="hcard"><span class="hcard-em">♟️</span><div class="hcard-name">Chess Set</div><div class="hcard-price">₹64.99</div></div>
+      <div class="hcard"><span class="hcard-em">🏰</span><div class="hcard-name">D&D Tiles</div><div class="hcard-price">₹74.99</div></div>
+      <div class="hcard"><span class="hcard-em">🔆</span><div class="hcard-name">Night Lamp</div><div class="hcard-price">₹34.99</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span class="ticker-item">FREE SHIPPING OVER ₹999</span><span class="ticker-sep">✦</span>
+    <span class="ticker-item">48-HOUR TURNAROUND</span><span class="ticker-sep">✦</span>
+    <span class="ticker-item">PLA · PETG · RESIN · ABS · TPU</span><span class="ticker-sep">✦</span>
+    <span class="ticker-item">CUSTOM ORDERS WELCOME</span><span class="ticker-sep">✦</span>
+    <span class="ticker-item">PROFESSIONAL GRADE PRINTS</span><span class="ticker-sep">✦</span>
+    <span class="ticker-item">FREE SHIPPING OVER ₹999</span><span class="ticker-sep">✦</span>
+    <span class="ticker-item">48-HOUR TURNAROUND</span><span class="ticker-sep">✦</span>
+    <span class="ticker-item">PLA · PETG · RESIN · ABS · TPU</span><span class="ticker-sep">✦</span>
+    <span class="ticker-item">CUSTOM ORDERS WELCOME</span><span class="ticker-sep">✦</span>
+    <span class="ticker-item">PROFESSIONAL GRADE PRINTS</span><span class="ticker-sep">✦</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="n">2,400+</div><div class="l">Products</div></div>
+  <div class="stat"><div class="n">12k+</div><div class="l">Customers</div></div>
+  <div class="stat"><div class="n">48hr</div><div class="l">Ship time</div></div>
+  <div class="stat"><div class="n">4.9★</div><div class="l">Rating</div></div>
+</div>
+
+<!-- PRODUCTS -->
+<div class="wrap" id="shop">
+  <div class="sec-head">
+    <div><div class="sec-label">Collection</div><div class="sec-title" id="shop-title">All products</div></div>
+    <span class="link-all" id="shop-count"></span>
+  </div>
+  <div class="pills">
+    <div class="pill on" onclick="filterCat(this,'')">All</div>
+    <div class="pill" onclick="filterCat(this,'Figurines')">Figurines</div>
+    <div class="pill" onclick="filterCat(this,'Gaming')">Gaming</div>
+    <div class="pill" onclick="filterCat(this,'Home Decor')">Home Decor</div>
+    <div class="pill" onclick="filterCat(this,'Mechanical')">Mechanical</div>
+    <div class="pill" onclick="filterCat(this,'Education')">Education</div>
+    <div class="pill" onclick="filterCat(this,'Jewelry')">Jewelry</div>
+    <div class="pill" onclick="filterCat(this,'Architecture')">Architecture</div>
+  </div>
+  <div class="pgrid" id="pgrid"><div class="p-loading">Loading collection…</div></div>
+</div>
+
+<!-- BANNER + CUSTOM FORM -->
+<div class="wrap" id="custom" style="padding-top:0">
+  <div class="fbanner">
+    <div>
+      <div class="fban-ey">✦ Custom Printing</div>
+      <div class="fban-h">Your design,<br>printed perfectly.</div>
+      <p class="fban-p">Upload your STL or describe your vision — we'll bring it to life within 48 hours with your choice of material and finish.</p>
+    </div>
+    <button class="btn-ban" onclick="goto('#custom-form')">Start custom order →</button>
+  </div>
+</div>
+
+<div class="csec" id="custom-form">
+  <div class="csec-inner">
+    <div class="cinfo">
+      <div class="sec-label">Custom Orders</div>
+      <h2>Something<br>unique in mind?</h2>
+      <p>Tell us about your project — dimensions, material, quantity, and use case. Our team reviews every request personally and responds within 24 hours.</p>
+      <div class="cfeat">
+        <div class="cfeat-item"><div class="cfeat-ico">⚡</div><div class="cfeat-text"><strong>48-hour turnaround</strong><span>From approval to your door</span></div></div>
+        <div class="cfeat-item"><div class="cfeat-ico">🎯</div><div class="cfeat-text"><strong>0.1 mm precision</strong><span>Professional FDM and resin</span></div></div>
+        <div class="cfeat-item"><div class="cfeat-ico">📦</div><div class="cfeat-text"><strong>Bulk pricing</strong><span>Special rates for 10+ units</span></div></div>
+      </div>
+    </div>
+    <div class="cform">
+      <h3>Request a custom print</h3>
+      <div class="frow">
+        <div class="fg"><label>Name</label><input class="fi" id="cf-name" type="text" placeholder="Arjun Sharma"/></div>
+        <div class="fg"><label>Email</label><input class="fi" id="cf-email" type="email" placeholder="arjun@email.com"/></div>
+      </div>
+      <div class="fg"><label>Describe your project</label><textarea class="fi" id="cf-msg" rows="4" placeholder="E.g. a bracket 10×5 cm in PETG for outdoor use…" style="resize:vertical"></textarea></div>
+      <div class="frow">
+        <div class="fg"><label>Material</label>
+          <select class="fi" id="cf-mat">
+            <option>PLA — Standard</option><option>PETG — Tough</option>
+            <option>ABS/ASA — Heat resistant</option><option>Resin — Ultra detail</option>
+            <option>TPU — Flexible</option><option>Not sure</option>
+          </select>
+        </div>
+        <div class="fg"><label>Quantity</label>
+          <select class="fi" id="cf-qty">
+            <option>1 piece</option><option>2–5 pieces</option>
+            <option>6–20 pieces</option><option>20+ pieces (bulk)</option>
+          </select>
+        </div>
+      </div>
+      <button class="fbtn" onclick="submitContact()">Submit request →</button>
+      <div class="fok" id="cf-ok">✅ Request received! We'll reply within 24 hours.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MATERIALS -->
+<div class="wrap" id="materials">
+  <div class="sec-head"><div><div class="sec-label">Materials</div><div class="sec-title">What we print with</div></div></div>
+  <div class="matgrid">
+    <div class="mcard pla"><div class="mswatch" style="background:#43a047"></div><div class="mname">PLA</div><p class="mdesc">Biodegradable, great detail. Best for display models & figurines.</p></div>
+    <div class="mcard petg"><div class="mswatch" style="background:#1e88e5"></div><div class="mname">PETG</div><p class="mdesc">Tough & food-safe. Ideal for functional parts & containers.</p></div>
+    <div class="mcard abs"><div class="mswatch" style="background:#fb8c00"></div><div class="mname">ABS / ASA</div><p class="mdesc">Heat & UV resistant. Perfect for outdoor or automotive parts.</p></div>
+    <div class="mcard resin"><div class="mswatch" style="background:#8e24aa"></div><div class="mname">Resin</div><p class="mdesc">Ultra-fine 0.025 mm layers. Ideal for jewelry & miniatures.</p></div>
+    <div class="mcard tpu"><div class="mswatch" style="background:#c8302b"></div><div class="mname">TPU</div><p class="mdesc">Flexible & rubber-like. Great for grips, gaskets & wearables.</p></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">PrintForge</div>
+      <p class="footer-tagline">Professional 3D printing based in Hyderabad, India. Fast turnaround, premium quality.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <a onclick="filterCat(null,'')">All products</a>
+      <a onclick="filterCat(null,'Figurines')">Figurines</a>
+      <a onclick="filterCat(null,'Gaming')">Gaming</a>
+      <a onclick="filterCat(null,'Home Decor')">Home Decor</a>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a onclick="goto('#custom-form')">Custom printing</a>
+      <a>Bulk orders</a><a>File review</a><a>Material advice</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a>hello@printforge.in</a>
+      <a>+91 98765 43210</a>
+      <a>Hyderabad, India</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 PrintForge. All rights reserved.</span>
+    <span class="footer-gold">hello@printforge.in</span>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIG — change API to your deployed backend URL
+// ═══════════════════════════════════════════════════════
+const API = 'http://localhost:3000';
+
+const BGSWATCH = ['#f5f0ff','#edf9f0','#fff5f0','#f0f5ff','#fdf5e6','#f0faff','#fff0f6','#f5fff0','#f0fffb','#fff9f0','#f9f0ff','#f0fff6','#fffaf0','#f0f8ff'];
+
+// ── STATE ────────────────────────────────────────────
+let PRODS = [];
+let cart   = JSON.parse(localStorage.getItem('pf_cart') || '[]');
+let token  = localStorage.getItem('pf_token') || null;
+let user   = JSON.parse(localStorage.getItem('pf_user') || 'null');
+
+// ── UTILS ────────────────────────────────────────────
+const $  = id => document.getElementById(id);
+const sc = x  => x.toLocaleString('en-IN');
+function saveCart(){ localStorage.setItem('pf_cart', JSON.stringify(cart)); }
+function saveAuth(){ localStorage.setItem('pf_token', token||''); localStorage.setItem('pf_user', JSON.stringify(user)); }
+function aH(json=true){ const h={}; if(json) h['Content-Type']='application/json'; if(token) h['Authorization']=`Bearer ${token}`; return h; }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),3000); }
+function goto(sel){ document.querySelector(sel)?.scrollIntoView({behavior:'smooth',block:'start'}); }
+function openM(id){ $(id).classList.add('on'); }
+function closeM(id){ $(id).classList.remove('on'); }
+function bgClose(e,id){ if(e.target.id===id) closeM(id); }
+function showErr(id,msg){ const el=$(id); el.textContent=msg; el.classList.add('on'); }
+function clearErr(id){ $(id).classList.remove('on'); }
+
+// ── HEALTH CHECK ─────────────────────────────────────
+(async()=>{
+  try{
+    const r = await fetch(`${API}/`, { signal: AbortSignal.timeout(5000) });
+    if(r.ok) console.log('%c✅ PrintForge API connected','color:#43a047;font-weight:bold');
+  } catch {
+    $('api-bar').classList.add('on');
+    console.warn('%c⚠️ Backend unreachable at '+API,'color:#c8302b;font-weight:bold');
+  }
+})();
+
+// ── PRODUCTS ─────────────────────────────────────────
+async function loadProducts(cat=''){
+  const g = $('pgrid');
+  g.innerHTML = '<div class="p-loading">Loading collection…</div>';
+  try{
+    const url = cat ? `${API}/api/products?category=${encodeURIComponent(cat)}` : `${API}/api/products`;
+    const r = await fetch(url);
+    if(!r.ok) throw new Error('Server error '+r.status);
+    const data = await r.json();
+    PRODS = data;
+    $('shop-title').textContent = cat || 'All products';
+    $('shop-count').textContent = data.length + ' items →';
+    if(!data.length){ g.innerHTML='<div class="p-loading">No products in this category.</div>'; return; }
+    g.innerHTML = data.map((p,i)=>`
+      <div class="pcard" onclick="openPD(${p.id})">
+        <div class="pcard-img" style="background:${BGSWATCH[i%BGSWATCH.length]}">
+          <span>${p.emoji||'🖨️'}</span>
+          ${p.badge?`<span class="ptag ptag-${p.badge.toLowerCase()==='new'?'new':'sale'}">${p.badge}</span>`:''}
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-cat">${p.category}</div>
+          <div class="pcard-name">${p.name}</div>
+          <div class="pcard-foot">
+            <div class="price-row">
+              <span class="price-main">₹${sc(p.price)}</span>
+              ${p.old_price?`<span class="price-old">₹${sc(p.old_price)}</span>`:''}
+            </div>
+            <button class="btn-add" onclick="event.stopPropagation();addCart(${p.id})">+</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  } catch(e){
+    g.innerHTML=`<div class="p-error"><strong>⚠️ Could not load products</strong><span>Backend not reachable at <code>${API}</code>. Start your server and refresh.</span></div>`;
+  }
+}
+
+function filterCat(el, cat){
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('on'));
+  if(el) el.classList.add('on');
+  else document.querySelectorAll('.pill').forEach(p=>{ if(p.textContent===(cat||'All')) p.classList.add('on'); });
+  loadProducts(cat);
+  goto('#shop');
+}
+
+function openPD(id){
+  const p = PRODS.find(x=>x.id===id); if(!p) return;
+  const i = PRODS.indexOf(p);
+  $('pd-img').style.background = BGSWATCH[i%BGSWATCH.length];
+  $('pd-img').textContent = p.emoji||'🖨️';
+  $('pd-cat').textContent = p.category;
+  $('pd-name').textContent = p.name;
+  $('pd-desc').textContent = p.description||'A premium 3D printed product crafted with professional-grade materials.';
+  $('pd-price').textContent = '₹'+sc(p.price);
+  $('pd-old').textContent = p.old_price ? '₹'+sc(p.old_price) : '';
+  $('pd-addbtn').onclick = ()=>{ addCart(p.id); closeM('modal-pd'); };
+  openM('modal-pd');
+}
+
+// ── CART ─────────────────────────────────────────────
+function addCart(id){
+  const p = PRODS.find(x=>x.id===id); if(!p) return;
+  const ex = cart.find(c=>c.id===id);
+  if(ex) ex.qty++; else cart.push({id, name:p.name, price:p.price, emoji:p.emoji||'🖨️', qty:1});
+  saveCart(); renderCart();
+  toast(`${p.emoji||'🖨️'} ${p.name.split('—')[0].trim()} added to cart!`);
+}
+
+function removeCart(id){ cart=cart.filter(c=>c.id!==id); saveCart(); renderCart(); }
+
+function renderCart(){
+  const count = cart.reduce((s,c)=>s+c.qty,0);
+  $('cart-ct').textContent = count;
+  if(!cart.length){
+    $('cart-body').innerHTML='<div class="cart-empty-box"><span>🛒</span>Your cart is empty.</div>';
+    $('cart-foot').style.display='none'; return;
+  }
+  $('cart-body').innerHTML = cart.map(c=>`
+    <div class="cart-item">
+      <div class="ci-info">
+        <span>${c.emoji} ${c.name}</span>
+        <small>Qty: ${c.qty} · ₹${sc(c.price*c.qty)}</small>
+      </div>
+      <div class="ci-right">
+        <span class="ci-price">₹${sc(c.price*c.qty)}</span>
+        <button class="btn-rm" onclick="removeCart(${c.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+  $('cart-total').textContent = '₹'+sc(cart.reduce((s,c)=>s+c.price*c.qty,0));
+  $('cart-foot').style.display='';
+}
+
+function openCart(){ $('drawer').classList.add('on'); $('overlay').classList.add('on'); }
+function closeCart(){ $('drawer').classList.remove('on'); $('overlay').classList.remove('on'); }
+
+// ── AUTH ─────────────────────────────────────────────
+function updateAuthUI(){
+  const btn = $('btn-auth');
+  if(user){ btn.textContent=user.name.split(' ')[0]; btn.classList.add('in'); }
+  else { btn.textContent='Sign in'; btn.classList.remove('in'); }
+}
+
+function handleAuth(){
+  if(user){
+    if(confirm(`Signed in as ${user.name}.\n\nSign out?`)){
+      token=null; user=null; saveAuth(); updateAuthUI(); toast('Signed out');
+    }
+  } else { openM('modal-auth'); }
+}
+
+function switchTab(t){
+  $('pane-l').style.display = t==='l'?'':'none';
+  $('pane-r').style.display = t==='r'?'':'none';
+  $('tab-l').classList.toggle('on', t==='l');
+  $('tab-r').classList.toggle('on', t==='r');
+}
+
+async function doLogin(){
+  clearErr('l-err');
+  const email=$('l-email').value.trim(), pass=$('l-pass').value;
+  if(!email||!pass){ showErr('l-err','Please fill in all fields.'); return; }
+  try{
+    const r = await fetch(`${API}/api/auth/login`,{
+      method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({username:email, password:pass})
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail||'Login failed');
+    token=d.access_token; user=d.user; saveAuth(); closeM('modal-auth'); updateAuthUI();
+    toast(`Welcome back, ${user.name.split(' ')[0]}! 👋`);
+  } catch(e){ showErr('l-err',e.message); }
+}
+
+async function doRegister(){
+  clearErr('r-err');
+  const name=$('r-name').value.trim(), email=$('r-email').value.trim(), pass=$('r-pass').value;
+  if(!name||!email||!pass){ showErr('r-err','Please fill in all fields.'); return; }
+  if(pass.length<6){ showErr('r-err','Password must be at least 6 characters.'); return; }
+  try{
+    const r = await fetch(`${API}/api/auth/register`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name, email, password:pass})
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail||'Registration failed');
+    token=d.access_token; user=d.user; saveAuth(); closeM('modal-auth'); updateAuthUI();
+    toast(`Welcome to PrintForge, ${user.name.split(' ')[0]}! 🎉`);
+  } catch(e){ showErr('r-err',e.message); }
+}
+
+// ── CHECKOUT ─────────────────────────────────────────
+function openCheckout(){
+  if(!user){ closeCart(); setTimeout(()=>openM('modal-auth'),300); toast('Please sign in to checkout'); return; }
+  if(!cart.length){ toast('Your cart is empty!'); return; }
+  $('co-name').value=user.name; clearErr('co-err'); openM('modal-co');
+}
+
+async function placeOrder(){
+  clearErr('co-err');
+  const name=$('co-name').value.trim(), phone=$('co-phone').value.trim(), addr=$('co-addr').value.trim();
+  if(!name||!phone||!addr){ showErr('co-err','Please fill in all fields.'); return; }
+  try{
+    const r = await fetch(`${API}/api/orders`,{
+      method:'POST', headers:aH(),
+      body: JSON.stringify({ items: cart.map(c=>({product_id:c.id,quantity:c.qty})), address:`${name} | ${phone} | ${addr}` })
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail||'Order failed');
+    cart=[]; saveCart(); renderCart(); closeM('modal-co');
+    closeCart();
+    $('ok-id').textContent = '#'+d.id;
+    openM('modal-ok');
+  } catch(e){ showErr('co-err',e.message); }
+}
+
+// ── CONTACT ──────────────────────────────────────────
+async function submitContact(){
+  const name=$('cf-name').value.trim(), email=$('cf-email').value.trim(), msg=$('cf-msg').value.trim();
+  const mat=$('cf-mat').value, qty=$('cf-qty').value;
+  if(!name||!email||!msg){ toast('Please fill in all required fields.'); return; }
+  try{
+    const r = await fetch(`${API}/api/contact`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ name, email, message:`${msg}\n\nMaterial: ${mat}\nQuantity: ${qty}` })
+    });
+    if(!r.ok) throw new Error();
+    $('cf-ok').classList.add('on');
+    $('cf-name').value=$('cf-email').value=$('cf-msg').value='';
+    toast('Request submitted! ✅');
+  } catch{ toast('Submission failed. Please try again.'); }
+}
+
+// ── INIT ─────────────────────────────────────────────
+loadProducts();
+renderCart();
+updateAuthUI();
+</script>
+</body>
+</html>

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PrintForge — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070e;--sur:#0c0c18;--card:#111120;--card2:#171728;
+  --bdr:rgba(255,255,255,.055);--bdr2:rgba(255,255,255,.1);
+  --tx:#eeeef8;--tx2:rgba(238,238,248,.48);--tx3:rgba(238,238,248,.22);
+  --red:#c8302b;--rdim:rgba(200,48,43,.11);--rglow:rgba(200,48,43,.05);
+  --gold:#b8922e;--gold2:#d4ab4a;--gdim:rgba(184,146,46,.1);
+  --green:#22c55e;--gdim2:rgba(34,197,94,.1);
+  --amber:#f59e0b;--adim:rgba(245,158,11,.1);
+  --blue:#3b82f6;--bdim:rgba(59,130,246,.1);
+  --purple:#a855f7;--pdim:rgba(168,85,247,.1);
+  --font-serif:'Cormorant Garamond',serif;
+  --font-sans:'DM Sans',sans-serif;
+  --font-mono:'DM Mono',monospace;
+  --sb:246px;--r:10px;--r-sm:7px;
+  --tr:.2s cubic-bezier(.4,0,.2,1);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:var(--font-sans);min-height:100vh;display:flex}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.07);border-radius:2px}
+
+/* ── LOGIN ── */
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000;overflow:hidden}
+#login::before{content:'';position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(200,48,43,.055),transparent 65%);top:50%;left:50%;transform:translate(-50%,-60%);pointer-events:none}
+#login::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(184,146,46,.045),transparent 65%);bottom:10%;right:10%;pointer-events:none}
+.lcard{background:var(--card);border:1px solid var(--bdr2);border-radius:18px;padding:2.75rem;width:100%;max-width:370px;position:relative;z-index:1}
+.lcard::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:70%;height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+.l-logo{display:flex;align-items:center;gap:9px;margin-bottom:2.1rem}
+.l-gem{width:32px;height:32px;border:1.5px solid var(--gold2);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.l-brand{font-family:var(--font-serif);font-size:17px;font-weight:700;color:var(--tx);font-style:italic}
+.l-tag{font-size:9.5px;background:var(--rdim);color:var(--red);padding:2px 7px;border-radius:4px;font-weight:600;letter-spacing:.09em;font-family:var(--font-mono);margin-left:2px}
+.lcard h2{font-family:var(--font-serif);font-size:1.5rem;font-weight:700;margin-bottom:.3rem;font-style:italic}
+.lcard p{font-size:13px;color:var(--tx2);margin-bottom:1.7rem}
+.lf{margin-bottom:12px}
+.lf label{display:block;font-size:10px;font-weight:600;color:var(--tx3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.1em;font-family:var(--font-mono)}
+.lf input{width:100%;padding:10px 13px;background:var(--bg);border:1px solid var(--bdr2);border-radius:var(--r-sm);color:var(--tx);font-family:var(--font-sans);font-size:14px;outline:none;transition:border-color var(--tr)}
+.lf input:focus{border-color:var(--red)}
+.lbtn{width:100%;padding:11px;background:var(--red);color:#fff;border:none;border-radius:var(--r-sm);font-family:var(--font-sans);font-size:14px;font-weight:500;cursor:pointer;margin-top:5px;transition:opacity var(--tr);letter-spacing:.02em}
+.lbtn:hover{opacity:.84}
+.lerr{color:#f87171;font-size:12.5px;margin-top:10px;display:none;background:rgba(248,113,113,.07);padding:9px 12px;border-radius:6px;border-left:3px solid var(--red)}
+.lerr.on{display:block}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sb);background:var(--sur);border-right:1px solid var(--bdr);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow:hidden}
+.sidebar::after{content:'';position:absolute;top:0;right:0;width:1px;height:100%;background:linear-gradient(to bottom,transparent 10%,rgba(212,171,74,.2) 50%,transparent 90%)}
+.sb-logo{padding:1.35rem 1.25rem;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:9px}
+.sb-gem{width:27px;height:27px;border:1.5px solid var(--gold2);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-brand{font-family:var(--font-serif);font-size:15px;font-weight:700;color:var(--tx);font-style:italic}
+.sb-tag{font-size:9px;background:var(--rdim);color:var(--red);padding:2px 6px;border-radius:3px;font-weight:700;letter-spacing:.09em;font-family:var(--font-mono);margin-left:1px}
+.snav{padding:.9rem .75rem;flex:1;overflow-y:auto}
+.snav-sec{font-size:9.5px;font-weight:600;color:var(--tx3);letter-spacing:.13em;text-transform:uppercase;padding:.5rem .6rem .25rem;margin-top:.4rem;font-family:var(--font-mono)}
+.nitem{display:flex;align-items:center;gap:9px;padding:.62rem .75rem;border-radius:var(--r-sm);cursor:pointer;transition:all var(--tr);color:var(--tx2);font-size:13px;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;font-family:var(--font-sans)}
+.nitem:hover{background:rgba(255,255,255,.035);color:var(--tx)}
+.nitem.on{background:var(--rdim);color:var(--red)}
+.nitem .nic{width:17px;text-align:center;font-size:14px;flex-shrink:0;opacity:.65}
+.nitem.on .nic{opacity:1}
+.nbadge{margin-left:auto;background:var(--red);color:#fff;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:10px;font-family:var(--font-mono)}
+.sb-foot{padding:.9rem .75rem;border-top:1px solid var(--bdr)}
+.urow{display:flex;align-items:center;gap:8px;padding:.55rem .75rem;border-radius:var(--r-sm);background:var(--card)}
+.uav{width:29px;height:29px;border-radius:50%;background:var(--rdim);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;border:1px solid rgba(200,48,43,.2)}
+.uname{font-size:12.5px;font-weight:500;color:var(--tx)}
+.uemail{font-size:10.5px;color:var(--tx3);font-family:var(--font-mono)}
+.logoutbtn{width:100%;margin-top:8px;padding:8px;background:transparent;border:1px solid var(--bdr2);border-radius:var(--r-sm);color:var(--tx2);font-family:var(--font-sans);font-size:12px;cursor:pointer;transition:all var(--tr);letter-spacing:.03em}
+.logoutbtn:hover{border-color:var(--red);color:var(--red)}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sb);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--sur);border-bottom:1px solid var(--bdr);padding:.95rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar h1{font-family:var(--font-serif);font-size:1.1rem;font-weight:700;color:var(--tx);font-style:italic}
+.tb-right{display:flex;align-items:center;gap:9px}
+.tb-pill{font-size:11.5px;color:var(--tx2);background:var(--card);border:1px solid var(--bdr);padding:5px 12px;border-radius:20px;font-family:var(--font-mono)}
+.tb-link{font-size:12.5px;color:var(--tx2);border:1px solid var(--bdr2);padding:6px 13px;border-radius:var(--r-sm);text-decoration:none;transition:all var(--tr);font-weight:400}
+.tb-link:hover{border-color:var(--gold2);color:var(--gold2)}
+.content{padding:1.7rem 2rem;flex:1}
+
+/* ── METRICS ── */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:1.6rem}
+.mc{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:1.25rem 1.35rem;position:relative;overflow:hidden;transition:border-color var(--tr)}
+.mc:hover{border-color:var(--bdr2)}
+.mc::before{content:'';position:absolute;top:0;left:0;width:2px;height:100%}
+.mc.gr::before{background:var(--green)}.mc.bl::before{background:var(--blue)}
+.mc.am::before{background:var(--amber)}.mc.pu::before{background:var(--purple)}
+.mc-label{font-size:10px;color:var(--tx3);font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.55rem;font-family:var(--font-mono)}
+.mc-val{font-family:var(--font-serif);font-size:2rem;font-weight:700;color:var(--tx);line-height:1;font-style:italic}
+.mc-sub{font-size:10.5px;color:var(--tx3);margin-top:.3rem;font-family:var(--font-mono)}
+.mc-ico{position:absolute;top:1rem;right:1.1rem;font-size:19px;opacity:.18}
+
+/* ── PANELS ── */
+.panel{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin-bottom:1.3rem}
+.ph{padding:.95rem 1.35rem;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.ph h3{font-family:var(--font-serif);font-size:.93rem;font-weight:700;color:var(--tx);font-style:italic}
+.pa{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.pb{padding:1.35rem}
+.g2{display:grid;grid-template-columns:1.35fr 1fr;gap:13px;margin-bottom:1.3rem}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:.6rem .95rem;text-align:left;font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.09em;border-bottom:1px solid var(--bdr);background:var(--sur);white-space:nowrap;font-family:var(--font-mono)}
+td{padding:.72rem .95rem;border-bottom:1px solid var(--bdr);color:var(--tx2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.01)}
+.tn{color:var(--tx);font-weight:500;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{font-family:var(--font-mono);font-size:12px}
+.te{font-size:20px;width:36px}
+
+/* ── BADGES ── */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:5px;font-size:10.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap;font-family:var(--font-mono)}
+.tg{background:var(--gdim2);color:var(--green)}
+.ta{background:var(--adim);color:var(--amber)}
+.tb{background:var(--bdim);color:var(--blue)}
+.tr{background:var(--rdim);color:var(--red)}
+.tp{background:var(--pdim);color:var(--purple)}
+.tgray{background:rgba(255,255,255,.05);color:var(--tx2)}
+.tgold{background:var(--gdim);color:var(--gold2)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--r-sm);font-family:var(--font-sans);font-size:12.5px;font-weight:500;cursor:pointer;transition:all var(--tr);border:none;text-decoration:none;white-space:nowrap}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{opacity:.83}
+.btn-out{background:transparent;color:var(--tx2);border:1px solid var(--bdr2)}.btn-out:hover{border-color:var(--tx2);color:var(--tx)}
+.btn-ghost{background:transparent;color:var(--tx2)}.btn-ghost:hover{color:var(--tx);background:rgba(255,255,255,.035)}
+.btn-del{background:var(--rdim);color:var(--red);border:1px solid rgba(200,48,43,.18)}.btn-del:hover{background:var(--red);color:#fff}
+.btn-sm{padding:4px 9px;font-size:12px}
+
+/* ── FORM ── */
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fd{margin-bottom:11px}
+.fd label{display:block;font-size:10px;font-weight:600;color:var(--tx3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.09em;font-family:var(--font-mono)}
+.fd input,.fd select,.fd textarea{width:100%;padding:9px 12px;background:var(--bg);border:1px solid var(--bdr2);border-radius:var(--r-sm);color:var(--tx);font-family:var(--font-sans);font-size:13px;outline:none;transition:border-color var(--tr)}
+.fd input:focus,.fd textarea:focus{border-color:var(--red)}
+.fd select{cursor:pointer}.fd select option{background:var(--card)}
+.fd textarea{resize:vertical}
+
+/* ── MODAL ── */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:900;align-items:center;justify-content:center;backdrop-filter:blur(5px);padding:1rem}
+.modal.on{display:flex}
+.mbox{background:var(--card);border:1px solid var(--bdr2);border-radius:14px;padding:1.7rem;width:100%;max-width:470px;max-height:92vh;overflow-y:auto;animation:mIn .2s ease;position:relative}
+.mbox::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:55%;height:1px;background:linear-gradient(90deg,transparent,rgba(200,48,43,.45),transparent)}
+@keyframes mIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.35rem}
+.mh h3{font-family:var(--font-serif);font-size:1.1rem;font-weight:700;font-style:italic}
+.mcl{background:none;border:none;color:var(--tx2);font-size:18px;cursor:pointer;padding:4px;transition:color var(--tr);line-height:1}
+.mcl:hover{color:var(--tx)}
+.mfoot{display:flex;justify-content:flex-end;gap:7px;margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--bdr)}
+
+/* ── CONFIRM ── */
+.cmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+.cmodal.on{display:flex}
+.cbox{background:var(--card);border:1px solid var(--bdr2);border-radius:12px;padding:1.7rem;max-width:340px;width:90%}
+.cbox h4{font-family:var(--font-serif);font-size:1rem;font-weight:700;margin-bottom:.4rem;font-style:italic}
+.cbox p{font-size:13px;color:var(--tx2);margin-bottom:1.2rem;line-height:1.55}
+.cactions{display:flex;gap:7px;justify-content:flex-end}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--card2);border:1px solid var(--bdr2);color:var(--tx);padding:10px 17px;border-radius:var(--r-sm);font-size:13px;transform:translateY(60px);opacity:0;transition:all .28s;z-index:2000;pointer-events:none;max-width:290px;border-left:3px solid var(--gold2)}
+.toast.on{transform:translateY(0);opacity:1}
+
+/* ── MISC ── */
+.si{background:var(--bg);border:1px solid var(--bdr);border-radius:var(--r-sm);padding:6px 11px;color:var(--tx);font-family:var(--font-sans);font-size:13px;outline:none;width:190px;transition:border-color var(--tr)}
+.si:focus{border-color:var(--bdr2)}.si::placeholder{color:var(--tx3)}
+.ssel{background:var(--bg);border:1px solid var(--bdr);border-radius:var(--r-sm);color:var(--tx);padding:6px 9px;font-size:12.5px;font-family:var(--font-sans);cursor:pointer;outline:none}
+.ssel option{background:var(--card)}
+.page{display:none}.page.on{display:block}
+.empty{text-align:center;padding:3rem;color:var(--tx2)}
+.empty-ico{font-size:34px;margin-bottom:.7rem;opacity:.35;display:block}
+.prog-row{margin-bottom:12px}
+.prog-labels{display:flex;justify-content:space-between;margin-bottom:5px}
+.prog-labels span{font-size:12.5px;color:var(--tx2);text-transform:capitalize}
+.prog-labels small{font-size:11px;color:var(--tx3);font-family:var(--font-mono)}
+.prog-track{height:4px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.act{display:flex;gap:10px;padding:.65rem 0;border-bottom:1px solid var(--bdr)}
+.act:last-child{border-bottom:none}
+.act-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.act-text{font-size:13px;color:var(--tx2);line-height:1.5}
+.act-text strong{color:var(--tx);font-weight:500}
+.act-time{font-size:10.5px;color:var(--tx3);margin-top:2px;font-family:var(--font-mono)}
+
+@media(max-width:1100px){.metrics{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}:root{--sb:210px}}
+@media(max-width:700px){.sidebar{transform:translateX(-100%)}.main{margin-left:0}.metrics{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="lcard">
+    <div class="l-logo">
+      <div class="l-gem"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2L14 5v6L8 14 2 11V5L8 2z" stroke="#d4ab4a" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+      <span class="l-brand">PrintForge</span><span class="l-tag">ADMIN</span>
+    </div>
+    <h2>Welcome back</h2>
+    <p>Sign in to your admin dashboard</p>
+    <div class="lf"><label>Email</label><input id="a-email" type="email" placeholder="admin@printforge.in"/></div>
+    <div class="lf"><label>Password</label><input id="a-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()"/></div>
+    <button class="lbtn" onclick="login()">Sign in to dashboard</button>
+    <div class="lerr" id="lerr"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONFIRM DIALOG -->
+<div class="cmodal" id="cmodal">
+  <div class="cbox">
+    <h4 id="ctitle">Are you sure?</h4>
+    <p id="cmsg">This action cannot be undone.</p>
+    <div class="cactions">
+      <button class="btn btn-out" onclick="closeCon()">Cancel</button>
+      <button class="btn btn-del" id="cok">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal" id="pmodal" onclick="if(event.target.id==='pmodal')closeM('pmodal')">
+  <div class="mbox">
+    <div class="mh"><h3 id="pm-title">Add product</h3><button class="mcl" onclick="closeM('pmodal')">✕</button></div>
+    <div class="frow">
+      <div class="fd"><label>Product name</label><input id="pm-name" placeholder="Articulated Dragon"/></div>
+      <div class="fd"><label>Category</label>
+        <select id="pm-cat"><option>Figurines</option><option>Home Decor</option><option>Mechanical</option><option>Architecture</option><option>Gaming</option><option>Jewelry</option><option>Education</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fd"><label>Price (₹)</label><input id="pm-price" type="number" step="0.01" placeholder="1299"/></div>
+      <div class="fd"><label>Old price (optional)</label><input id="pm-oldp" type="number" step="0.01" placeholder=""/></div>
+    </div>
+    <div class="frow">
+      <div class="fd"><label>Emoji</label><input id="pm-emoji" placeholder="🐉" maxlength="4"/></div>
+      <div class="fd"><label>Badge</label><select id="pm-badge"><option value="">None</option><option value="NEW">New</option><option value="SALE">Sale</option></select></div>
+    </div>
+    <div class="fd"><label>Description</label><textarea id="pm-desc" rows="3" placeholder="Describe the product…"></textarea></div>
+    <div class="fd"><label>Stock status</label><select id="pm-stock"><option value="true">✓ In stock</option><option value="false">✗ Out of stock</option></select></div>
+    <div class="mfoot">
+      <button class="btn btn-out" onclick="closeM('pmodal')">Cancel</button>
+      <button class="btn btn-red" id="pm-save" onclick="saveProduct()">Save product</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-gem"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2L14 5v6L8 14 2 11V5L8 2z" stroke="#d4ab4a" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+    <span class="sb-brand">PrintForge</span><span class="sb-tag">ADMIN</span>
+  </div>
+  <nav class="snav">
+    <div class="snav-sec">Main</div>
+    <button class="nitem on" onclick="showPage('dashboard',this)"><span class="nic">📊</span>Dashboard</button>
+    <button class="nitem" onclick="showPage('orders',this)"><span class="nic">📦</span>Orders<span class="nbadge" id="n-pending">0</span></button>
+    <button class="nitem" onclick="showPage('products',this)"><span class="nic">🖨️</span>Products</button>
+    <div class="snav-sec">CRM</div>
+    <button class="nitem" onclick="showPage('customers',this)"><span class="nic">👥</span>Customers</button>
+    <button class="nitem" onclick="showPage('contacts',this)"><span class="nic">✉️</span>Requests<span class="nbadge" id="n-contacts">0</span></button>
+  </nav>
+  <div class="sb-foot">
+    <div class="urow">
+      <div class="uav" id="u-av">A</div>
+      <div><div class="uname" id="u-name">Admin</div><div class="uemail" id="u-email">—</div></div>
+    </div>
+    <button class="logoutbtn" onclick="logout()">Sign out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main" id="app" style="display:none">
+  <div class="topbar">
+    <h1 id="pg-title">Dashboard</h1>
+    <div class="tb-right">
+      <span class="tb-pill" id="tb-clock">—</span>
+      <a href="store.html" target="_blank" class="tb-link">↗ View store</a>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page on" id="page-dashboard">
+      <div class="metrics">
+        <div class="mc gr"><div class="mc-label">Revenue</div><div class="mc-val" id="m-rev">—</div><div class="mc-sub" id="m-rev-s">—</div><div class="mc-ico">💰</div></div>
+        <div class="mc bl"><div class="mc-label">Orders</div><div class="mc-val" id="m-ord">—</div><div class="mc-sub" id="m-ord-s">—</div><div class="mc-ico">📦</div></div>
+        <div class="mc am"><div class="mc-label">Products</div><div class="mc-val" id="m-prd">—</div><div class="mc-sub" id="m-prd-s">—</div><div class="mc-ico">🖨️</div></div>
+        <div class="mc pu"><div class="mc-label">Customers</div><div class="mc-val" id="m-cus">—</div><div class="mc-sub" id="m-cus-s">—</div><div class="mc-ico">👥</div></div>
+      </div>
+      <div class="g2">
+        <div class="panel">
+          <div class="ph"><h3>Recent orders</h3><button class="btn btn-ghost btn-sm" onclick="showPage('orders',null)">View all →</button></div>
+          <div class="tw"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody id="d-orders"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h3>Order status</h3></div>
+          <div class="pb" id="d-status"></div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="panel">
+          <div class="ph"><h3>Products</h3></div>
+          <div class="tw"><table><thead><tr><th></th><th>Product</th><th>Category</th><th>Price</th></tr></thead><tbody id="d-prods"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h3>Custom requests</h3><button class="btn btn-ghost btn-sm" onclick="showPage('contacts',null)">View all →</button></div>
+          <div class="pb" id="d-contacts"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="page" id="page-orders">
+      <div class="panel">
+        <div class="ph">
+          <h3>All orders</h3>
+          <div class="pa">
+            <input class="si" id="o-search" placeholder="Search orders…" oninput="filterOrders()"/>
+            <select class="ssel" id="o-filter" onchange="filterOrders()" style="width:140px">
+              <option value="">All statuses</option>
+              <option>pending</option><option>confirmed</option><option>printing</option>
+              <option>shipped</option><option>delivered</option><option>cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th><th></th></tr></thead>
+          <tbody id="orders-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="page" id="page-products">
+      <div class="panel">
+        <div class="ph">
+          <h3>Products</h3>
+          <div class="pa">
+            <input class="si" id="p-search" placeholder="Search products…" oninput="filterProds()"/>
+            <button class="btn btn-red btn-sm" onclick="openAddProd()">+ Add product</button>
+          </div>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Badge</th><th>Actions</th></tr></thead>
+          <tbody id="prods-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="page" id="page-customers">
+      <div class="panel">
+        <div class="ph">
+          <h3>Customers</h3>
+          <div class="pa"><input class="si" id="c-search" placeholder="Search customers…" oninput="filterCusts()"/></div>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th>Name</th><th>Email</th><th>Orders</th><th>Total spent</th><th>Role</th><th>Joined</th></tr></thead>
+          <tbody id="custs-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- CONTACTS -->
+    <div class="page" id="page-contacts">
+      <div class="panel">
+        <div class="ph">
+          <h3>Custom order requests</h3>
+          <div class="pa"><input class="si" id="ct-search" placeholder="Search requests…" oninput="filterCts()"/></div>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Message</th><th>Received</th></tr></thead>
+          <tbody id="cts-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIG — change API to your deployed backend URL
+// ═══════════════════════════════════════════════════════
+const API = 'http://localhost:3000';
+
+// ── STATE ────────────────────────────────────────────
+let token     = localStorage.getItem('pf_admin_token') || null;
+let adminUser = JSON.parse(localStorage.getItem('pf_admin_user') || 'null');
+let aOrders=[], aProds=[], aCusts=[], aCts=[], editProdId=null;
+
+// ── UTILS ────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+function ah(json=true){ const h={Authorization:`Bearer ${token}`}; if(json) h['Content-Type']='application/json'; return h; }
+function toast(msg, ok=true){ const t=$('toast'); t.textContent=msg; t.style.borderLeftColor=ok?'var(--gold2)':'var(--red)'; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),3200); }
+function fmt(n){ return '₹'+Number(n||0).toLocaleString('en-IN'); }
+function fmtDate(s){ return s ? new Date(s).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—'; }
+function sbadge(s){ const m={pending:'ta',confirmed:'tb',printing:'tp',shipped:'tb',delivered:'tg',cancelled:'tr'}; return `<span class="tag ${m[s]||'tgray'}">${s}</span>`; }
+function openM(id){ $(id).classList.add('on'); }
+function closeM(id){ $(id).classList.remove('on'); }
+let ccb=null;
+function confirm2(title,msg,label,cb){ $('ctitle').textContent=title; $('cmsg').textContent=msg; $('cok').textContent=label; ccb=cb; $('cmodal').classList.add('on'); }
+function closeCon(){ $('cmodal').classList.remove('on'); ccb=null; }
+$('cok').onclick=()=>{ if(ccb) ccb(); closeCon(); };
+
+// ── AUTH ──────────────────────────────────────────────
+async function login(){
+  const email=$('a-email').value.trim(), pass=$('a-pass').value;
+  const err=$('lerr'); err.classList.remove('on');
+  if(!email||!pass){ err.textContent='Please fill in all fields.'; err.classList.add('on'); return; }
+  try{
+    const r = await fetch(`${API}/api/auth/login`,{ method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams({username:email,password:pass}) });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail||'Login failed');
+    if(!d.user.is_admin) throw new Error('Access denied. Admin privileges required.');
+    token=d.access_token; adminUser=d.user;
+    localStorage.setItem('pf_admin_token',token);
+    localStorage.setItem('pf_admin_user',JSON.stringify(adminUser));
+    boot();
+  } catch(e){ err.textContent=e.message; err.classList.add('on'); }
+}
+
+function logout(){
+  token=null; adminUser=null;
+  localStorage.removeItem('pf_admin_token'); localStorage.removeItem('pf_admin_user');
+  $('app').style.display='none'; $('login').style.display='flex';
+}
+
+// ── BOOT ─────────────────────────────────────────────
+function boot(){
+  $('login').style.display='none'; $('app').style.display='flex';
+  const ini = adminUser.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  $('u-av').textContent=ini; $('u-name').textContent=adminUser.name; $('u-email').textContent=adminUser.email;
+  clock(); setInterval(clock,60000);
+  loadAll();
+}
+function clock(){ $('tb-clock').textContent=new Date().toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
+
+async function loadAll(){
+  await Promise.all([loadOrders(), loadProds(), loadCusts(), loadCts()]);
+  renderDash();
+}
+
+// ── NAVIGATION ───────────────────────────────────────
+const TITLES={dashboard:'Dashboard',orders:'Orders',products:'Products',customers:'Customers',contacts:'Custom Requests'};
+function showPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nitem').forEach(n=>n.classList.remove('on'));
+  $('page-'+name).classList.add('on');
+  $('pg-title').textContent=TITLES[name]||name;
+  if(el) el.classList.add('on');
+  else document.querySelectorAll('.nitem').forEach(n=>{ if(n.textContent.trim().toLowerCase().startsWith(name)) n.classList.add('on'); });
+}
+
+// ── ORDERS ───────────────────────────────────────────
+async function loadOrders(){
+  try{
+    const r = await fetch(`${API}/api/orders`,{headers:ah()});
+    if(!r.ok) throw new Error();
+    aOrders = await r.json();
+    renderOrders(aOrders);
+    $('n-pending').textContent = aOrders.filter(o=>o.status==='pending').length;
+  } catch{ aOrders=[]; }
+}
+
+function renderOrders(list){
+  const tb = $('orders-tbody');
+  if(!list.length){ tb.innerHTML=`<tr><td colspan="7"><div class="empty"><span class="empty-ico">📦</span><p>No orders yet</p></div></td></tr>`; return; }
+  tb.innerHTML = list.map(o=>`
+    <tr>
+      <td class="tm" style="font-size:11px">#${String(o.id).slice(0,8)}…</td>
+      <td class="tn">${o.address?.split('|')[0]?.trim()||'—'}</td>
+      <td class="tm">${o.items?.length||0} item${(o.items?.length||0)!==1?'s':''}</td>
+      <td class="tm">${fmt(o.total)}</td>
+      <td style="font-size:11.5px;color:var(--tx3);font-family:var(--font-mono)">${fmtDate(o.created_at)}</td>
+      <td><select class="ssel" style="font-size:12px" onchange="updateStatus('${o.id}',this.value)">
+        ${['pending','confirmed','printing','shipped','delivered','cancelled'].map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${s}</option>`).join('')}
+      </select></td>
+      <td><button class="btn btn-ghost btn-sm" onclick="viewOrder('${o.id}')">View</button></td>
+    </tr>
+  `).join('');
+}
+
+async function updateStatus(id, status){
+  try{
+    const r = await fetch(`${API}/api/orders/${id}/status`,{ method:'PATCH', headers:ah(), body:JSON.stringify({status}) });
+    if(!r.ok) throw new Error();
+    const idx = aOrders.findIndex(o=>o.id===id);
+    if(idx>-1) aOrders[idx].status=status;
+    $('n-pending').textContent = aOrders.filter(o=>o.status==='pending').length;
+    toast(`Order → ${status}`); renderDash();
+  } catch{ toast('Failed to update',false); }
+}
+
+function viewOrder(id){
+  const o = aOrders.find(x=>x.id===id); if(!o) return;
+  const p = (o.address||'').split('|').map(s=>s.trim());
+  alert(`Order: #${o.id}\n\nCustomer: ${p[0]||'—'}\nPhone: ${p[1]||'—'}\nAddress: ${p[2]||o.address}\nItems: ${o.items?.length||0}\nTotal: ${fmt(o.total)}\nStatus: ${o.status}\nDate: ${fmtDate(o.created_at)}`);
+}
+
+function filterOrders(){
+  const q=$('o-search').value.toLowerCase(), s=$('o-filter').value;
+  renderOrders(aOrders.filter(o=>{
+    const mq=!q||String(o.id).toLowerCase().includes(q)||(o.address||'').toLowerCase().includes(q);
+    const ms=!s||o.status===s; return mq&&ms;
+  }));
+}
+
+// ── PRODUCTS ─────────────────────────────────────────
+async function loadProds(){
+  try{
+    const r = await fetch(`${API}/api/products`);
+    aProds = await r.json();
+    renderProds(aProds);
+  } catch{ aProds=[]; }
+}
+
+function renderProds(list){
+  const tb = $('prods-tbody');
+  if(!list.length){ tb.innerHTML=`<tr><td colspan="7"><div class="empty"><span class="empty-ico">🖨️</span><p>No products yet</p></div></td></tr>`; return; }
+  tb.innerHTML = list.map(p=>`
+    <tr>
+      <td class="te">${p.emoji||'🖨️'}</td>
+      <td class="tn">${p.name}</td>
+      <td><span class="tag tgray" style="font-size:10px">${p.category}</span></td>
+      <td class="tm">${fmt(p.price)}${p.old_price?` <span style="color:var(--tx3);text-decoration:line-through;font-size:11px">${fmt(p.old_price)}</span>`:''}</td>
+      <td>${p.in_stock?`<span class="tag tg">● In stock</span>`:`<span class="tag tr">● Out of stock</span>`}</td>
+      <td>${p.badge?`<span class="tag tgold">${p.badge}</span>`:`<span style="color:var(--tx3);font-size:12px">—</span>`}</td>
+      <td style="display:flex;gap:6px;align-items:center">
+        <button class="btn btn-out btn-sm" onclick="openEditProd(${p.id})">Edit</button>
+        <button class="btn btn-del btn-sm" onclick="delProd(${p.id},'${p.name.replace(/'/g,"\\'")}')">Del</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterProds(){ const q=$('p-search').value.toLowerCase(); renderProds(aProds.filter(p=>p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q))); }
+
+function openAddProd(){
+  editProdId=null;
+  $('pm-title').textContent='Add product'; $('pm-save').textContent='Add product';
+  ['pm-name','pm-price','pm-oldp','pm-emoji','pm-desc'].forEach(id=>$(id).value='');
+  $('pm-badge').value=''; $('pm-stock').value='true';
+  openM('pmodal');
+}
+
+function openEditProd(id){
+  const p=aProds.find(x=>x.id===id); if(!p) return;
+  editProdId=id;
+  $('pm-title').textContent='Edit product'; $('pm-save').textContent='Save changes';
+  $('pm-name').value=p.name; $('pm-cat').value=p.category;
+  $('pm-price').value=p.price; $('pm-oldp').value=p.old_price||'';
+  $('pm-emoji').value=p.emoji||''; $('pm-badge').value=p.badge||'';
+  $('pm-desc').value=p.description||''; $('pm-stock').value=String(p.in_stock);
+  openM('pmodal');
+}
+
+async function saveProduct(){
+  const payload={
+    name: $('pm-name').value.trim(), category: $('pm-cat').value,
+    price: parseFloat($('pm-price').value)||0,
+    old_price: parseFloat($('pm-oldp').value)||null,
+    emoji: $('pm-emoji').value.trim()||'🖨️',
+    badge: $('pm-badge').value||null,
+    description: $('pm-desc').value.trim(),
+    in_stock: $('pm-stock').value==='true'
+  };
+  if(!payload.name||!payload.price){ toast('Name and price are required',false); return; }
+  try{
+    const url = editProdId ? `${API}/api/products/${editProdId}` : `${API}/api/products`;
+    const method = editProdId ? 'PUT' : 'POST';
+    const r = await fetch(url,{method, headers:ah(), body:JSON.stringify(payload)});
+    if(!r.ok) throw new Error((await r.json()).detail||'Failed');
+    closeM('pmodal'); await loadProds(); renderDash();
+    toast(editProdId ? '✓ Product updated' : '✓ Product added');
+  } catch(e){ toast(e.message,false); }
+}
+
+async function delProd(id,name){
+  confirm2('Delete product?',`"${name}" will be permanently removed.`,'Delete', async()=>{
+    try{
+      const r = await fetch(`${API}/api/products/${id}`,{method:'DELETE',headers:ah()});
+      if(!r.ok && r.status!==204) throw new Error();
+      await loadProds(); renderDash(); toast('Product deleted');
+    } catch{ toast('Delete failed',false); }
+  });
+}
+
+// ── CUSTOMERS ────────────────────────────────────────
+async function loadCusts(){
+  try{
+    const r = await fetch(`${API}/api/users`,{headers:ah()});
+    if(!r.ok) throw new Error();
+    aCusts = await r.json();
+  } catch{
+    // derive from orders as fallback
+    const m={};
+    aOrders.forEach(o=>{ const n=o.address?.split('|')[0]?.trim()||'Unknown'; if(!m[n]) m[n]={name:n,email:'—',orders:0,total:0,is_admin:false,joined:'—'}; m[n].orders++; m[n].total+=o.total||0; });
+    aCusts=Object.values(m);
+  }
+  renderCusts(aCusts);
+}
+
+function renderCusts(list){
+  const tb=$('custs-tbody');
+  if(!list.length){ tb.innerHTML=`<tr><td colspan="6"><div class="empty"><span class="empty-ico">👥</span><p>No customers yet</p></div></td></tr>`; return; }
+  tb.innerHTML=list.map(c=>`
+    <tr>
+      <td class="tn">${c.name}</td>
+      <td style="font-size:12.5px;color:var(--tx2)">${c.email||'—'}</td>
+      <td class="tm">${c.orders}</td>
+      <td class="tm">${fmt(c.total)}</td>
+      <td>${c.is_admin?`<span class="tag tgold">Admin</span>`:`<span class="tag tgray">User</span>`}</td>
+      <td style="font-size:11px;color:var(--tx3);font-family:var(--font-mono)">${fmtDate(c.joined)}</td>
+    </tr>
+  `).join('');
+}
+
+function filterCusts(){ const q=$('c-search').value.toLowerCase(); renderCusts(aCusts.filter(c=>c.name.toLowerCase().includes(q)||(c.email||'').toLowerCase().includes(q))); }
+
+// ── CONTACTS ─────────────────────────────────────────
+async function loadCts(){
+  try{
+    const r = await fetch(`${API}/api/contact`,{headers:ah()});
+    if(!r.ok) throw new Error();
+    aCts = await r.json();
+    renderCts(aCts);
+    $('n-contacts').textContent=aCts.length;
+  } catch{ aCts=[]; }
+}
+
+function renderCts(list){
+  const tb=$('cts-tbody');
+  if(!list.length){ tb.innerHTML=`<tr><td colspan="5"><div class="empty"><span class="empty-ico">✉️</span><p>No requests yet</p></div></td></tr>`; return; }
+  tb.innerHTML=list.map(c=>`
+    <tr>
+      <td class="tm" style="font-size:11px">#${c.id}</td>
+      <td class="tn">${c.name}</td>
+      <td style="color:var(--gold2);font-size:12.5px">${c.email}</td>
+      <td style="max-width:300px;color:var(--tx2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${c.message?.replace(/"/g,'&quot;')}">${c.message}</td>
+      <td style="font-size:11px;color:var(--tx3);font-family:var(--font-mono)">${fmtDate(c.created_at)}</td>
+    </tr>
+  `).join('');
+}
+
+function filterCts(){ const q=$('ct-search').value.toLowerCase(); renderCts(aCts.filter(c=>c.name.toLowerCase().includes(q)||c.email.toLowerCase().includes(q)||c.message.toLowerCase().includes(q))); }
+
+// ── DASHBOARD ────────────────────────────────────────
+function renderDash(){
+  const rev = aOrders.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+(o.total||0),0);
+  $('m-rev').textContent=fmt(rev); $('m-rev-s').textContent=`${aOrders.filter(o=>o.status==='delivered').length} delivered`;
+  $('m-ord').textContent=aOrders.length; $('m-ord-s').textContent=`${aOrders.filter(o=>o.status==='pending').length} pending`;
+  $('m-prd').textContent=aProds.length; $('m-prd-s').textContent=`${aProds.filter(p=>p.in_stock).length} in stock`;
+  $('m-cus').textContent=aCusts.length; $('m-cus-s').textContent=`${aCts.length} custom requests`;
+
+  // Recent orders
+  const ro=$('d-orders');
+  ro.innerHTML = aOrders.slice(0,6).length
+    ? aOrders.slice(0,6).map(o=>`<tr>
+        <td class="tm" style="font-size:11px">#${String(o.id).slice(0,8)}</td>
+        <td class="tn" style="max-width:130px;font-size:13px">${o.address?.split('|')[0]?.trim()||'—'}</td>
+        <td class="tm" style="font-size:12px">${fmt(o.total)}</td>
+        <td>${sbadge(o.status)}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="4" style="text-align:center;color:var(--tx3);padding:2rem;font-size:13px">No orders yet</td></tr>`;
+
+  // Status breakdown
+  const STATUSES=['pending','confirmed','printing','shipped','delivered','cancelled'];
+  const COLORS={pending:'var(--amber)',confirmed:'var(--blue)',printing:'var(--purple)',shipped:'var(--blue)',delivered:'var(--green)',cancelled:'var(--red)'};
+  const sb=$('d-status');
+  sb.innerHTML = !aOrders.length
+    ? `<div style="text-align:center;color:var(--tx3);font-size:13px;padding:1rem">No data yet</div>`
+    : STATUSES.map(s=>{
+        const count=aOrders.filter(o=>o.status===s).length;
+        const pct=aOrders.length?Math.round(count/aOrders.length*100):0;
+        return `<div class="prog-row">
+          <div class="prog-labels"><span>${s}</span><small>${count} · ${pct}%</small></div>
+          <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${COLORS[s]}"></div></div>
+        </div>`;
+      }).join('');
+
+  // Top products
+  const tp=$('d-prods');
+  tp.innerHTML = aProds.slice(0,6).length
+    ? aProds.slice(0,6).map(p=>`<tr>
+        <td class="te">${p.emoji||'🖨️'}</td>
+        <td class="tn" style="font-size:13px">${p.name}</td>
+        <td><span class="tag tgray" style="font-size:10px">${p.category}</span></td>
+        <td class="tm" style="font-size:12px">${fmt(p.price)}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="4" style="text-align:center;color:var(--tx3);padding:2rem;font-size:13px">No products yet</td></tr>`;
+
+  // Recent contacts
+  const rc=$('d-contacts');
+  rc.innerHTML = aCts.length
+    ? aCts.slice(0,4).map(c=>`<div class="act">
+        <div class="act-dot" style="background:var(--red)"></div>
+        <div>
+          <div class="act-text"><strong>${c.name}</strong> — ${c.message?.slice(0,80)}${c.message?.length>80?'…':''}</div>
+          <div class="act-time">${c.email} · ${fmtDate(c.created_at)}</div>
+        </div>
+      </div>`).join('')
+    : `<div style="text-align:center;color:var(--tx3);font-size:13px;padding:1rem">No requests yet</div>`;
+}
+
+// ── INIT ─────────────────────────────────────────────
+if(token && adminUser) boot();
+</script>
+</body>
+</html>
